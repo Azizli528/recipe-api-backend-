@@ -5,6 +5,7 @@ import com.recipeapp.recipe_api.entity.User;
 import com.recipeapp.recipe_api.enums.Role;
 import com.recipeapp.recipe_api.repository.CategoryRepository;
 import com.recipeapp.recipe_api.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -18,6 +19,12 @@ public class DataInitializer implements CommandLineRunner {
     private final CategoryRepository categoryRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @Value("${app.admin.email}")
+    private String adminEmail;
+
+    @Value("${app.admin.password}")
+    private String adminPassword;
+
     public DataInitializer(UserRepository userRepository,
                            CategoryRepository categoryRepository,
                            PasswordEncoder passwordEncoder) {
@@ -28,11 +35,11 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (!userRepository.existsByEmail("admin@recipeapp.az")) {
+        if (!userRepository.existsByEmail(adminEmail)) {
             User admin = new User();
             admin.setFullName("Admin");
-            admin.setEmail("admin@recipeapp.az");
-            admin.setPasswordHash(passwordEncoder.encode("Admin123!"));
+            admin.setEmail(adminEmail);
+            admin.setPasswordHash(passwordEncoder.encode(adminPassword));
             admin.setRole(Role.ADMIN);
             userRepository.save(admin);
         }
